@@ -1,7 +1,10 @@
 package com.ilgarscode.edurank.controller;
 
+import com.ilgarscode.edurank.dto.major.MajorRequestDto;
 import com.ilgarscode.edurank.entity.Major;
 import com.ilgarscode.edurank.service.MajorService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,12 +22,14 @@ public class MajorController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public Major addMajor(
-            @RequestBody Major major
+            @Valid @RequestBody MajorRequestDto dto
     ) {
-        return service.save(major);
+        return service.create(dto);
     }
 
+    /** Readable by students too, so they can choose majors. */
     @GetMapping
     public List<Major> getAll() {
         return service.getAll();
@@ -33,22 +38,16 @@ public class MajorController {
     @PutMapping("/{id}")
     public Major update(
             @PathVariable Long id,
-            @RequestBody Major major
+            @Valid @RequestBody MajorRequestDto dto
     ) {
-
-        return service.update(
-                id,
-                major
-        );
+        return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public String delete(
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(
             @PathVariable Long id
     ) {
-
         service.delete(id);
-
-        return "Major silindi";
     }
 }

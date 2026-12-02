@@ -1,10 +1,12 @@
 package com.ilgarscode.edurank.controller;
 
 import com.ilgarscode.edurank.dto.admin.AdminCreateDto;
-import com.ilgarscode.edurank.entity.ExamSession;
-import com.ilgarscode.edurank.entity.Student;
-import com.ilgarscode.edurank.repository.ExamSessionRepository;
+import com.ilgarscode.edurank.dto.exam.ExamSessionDto;
+import com.ilgarscode.edurank.dto.student.StudentResponseDto;
 import com.ilgarscode.edurank.service.AdminService;
+import com.ilgarscode.edurank.service.ExamService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,38 +16,33 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
-    private final ExamSessionRepository examSessionRepository;
+    private final ExamService examService;
 
     public AdminController(
             AdminService adminService,
-            ExamSessionRepository examSessionRepository
+            ExamService examService
     ) {
         this.adminService = adminService;
-        this.examSessionRepository = examSessionRepository;
+        this.examService = examService;
     }
 
     @PostMapping("/create")
-    public Student createAdmin(
-            @RequestBody AdminCreateDto dto
+    @ResponseStatus(HttpStatus.CREATED)
+    public StudentResponseDto createAdmin(
+            @Valid @RequestBody AdminCreateDto dto
     ) {
         return adminService.createAdmin(dto);
     }
 
     @GetMapping("/exam-results")
-    public List<ExamSession> getAllExamResults() {
-
-        return examSessionRepository
-                .findAllByOrderByIdDesc();
+    public List<ExamSessionDto> getAllExamResults() {
+        return examService.getAllSessions();
     }
 
     @GetMapping("/exam-results/{studentId}")
-    public List<ExamSession> getStudentResults(
+    public List<ExamSessionDto> getStudentResults(
             @PathVariable String studentId
     ) {
-
-        return examSessionRepository
-                .findByStudent_IdOrderByIdDesc(
-                        studentId
-                );
+        return examService.getHistory(studentId);
     }
 }

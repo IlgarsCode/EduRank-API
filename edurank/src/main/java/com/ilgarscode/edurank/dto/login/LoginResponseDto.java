@@ -1,11 +1,9 @@
 package com.ilgarscode.edurank.dto.login;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-
-@Data
-@AllArgsConstructor
-public class LoginResponseDto {
-
-    private String token;
+public record LoginResponseDto(
+        String token,
+        String tokenType,
+        long expiresInSeconds,
+        String role
+) {
 }

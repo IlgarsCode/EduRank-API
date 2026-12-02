@@ -1,11 +1,15 @@
 package com.ilgarscode.edurank.controller;
 
+import com.ilgarscode.edurank.dto.question.QuestionRequestDto;
 import com.ilgarscode.edurank.entity.Question;
 import com.ilgarscode.edurank.service.QuestionService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/** Admin only: these responses include the correct answer. */
 @RestController
 @RequestMapping("/api/questions")
 public class QuestionController {
@@ -19,10 +23,11 @@ public class QuestionController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public Question add(
-            @RequestBody Question q
+            @Valid @RequestBody QuestionRequestDto dto
     ) {
-        return service.addQuestion(q);
+        return service.addQuestion(dto);
     }
 
     @GetMapping
@@ -33,22 +38,16 @@ public class QuestionController {
     @PutMapping("/{id}")
     public Question update(
             @PathVariable Long id,
-            @RequestBody Question question
+            @Valid @RequestBody QuestionRequestDto dto
     ) {
-
-        return service.updateQuestion(
-                id,
-                question
-        );
+        return service.updateQuestion(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public String delete(
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(
             @PathVariable Long id
     ) {
-
         service.deleteQuestion(id);
-
-        return "Question silindi";
     }
 }

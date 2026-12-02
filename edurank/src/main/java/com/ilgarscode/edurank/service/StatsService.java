@@ -1,11 +1,12 @@
 package com.ilgarscode.edurank.service;
 
 import com.ilgarscode.edurank.dto.stats.StatsDto;
-import com.ilgarscode.edurank.entity.Student;
+import com.ilgarscode.edurank.entity.AdmissionStatus;
+import com.ilgarscode.edurank.entity.Role;
 import com.ilgarscode.edurank.repository.StudentRepository;
+import com.ilgarscode.edurank.repository.StudentRepository.ScoreStatistics;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class StatsService {
@@ -16,55 +17,23 @@ public class StatsService {
         this.repository = repository;
     }
 
+    /** Aggregates are computed in the database; admins are not counted. */
+    @Transactional(readOnly = true)
     public StatsDto getStats() {
 
-        List<Student> students =
-                repository.findAll();
+        ScoreStatistics scores = repository.scoreStatistics(Role.STUDENT);
 
-        long totalStudents =
-                students.size();
-
-        long examParticipants =
-                students.stream()
-                        .filter(s -> s.getScore() != null)
-                        .count();
-
-        long admittedStudents =
-                students.stream()
-                        .filter(s ->
-                                "Qəbul oldu"
-                                        .equalsIgnoreCase(
-                                                s.getStatus()))
-                        .count();
-
-        double averageScore =
-                students.stream()
-                        .filter(s -> s.getScore() != null)
-                        .mapToInt(Student::getScore)
-                        .average()
-                        .orElse(0);
-
-        int highestScore =
-                students.stream()
-                        .filter(s -> s.getScore() != null)
-                        .mapToInt(Student::getScore)
-                        .max()
-                        .orElse(0);
-
-        int lowestScore =
-                students.stream()
-                        .filter(s -> s.getScore() != null)
-                        .mapToInt(Student::getScore)
-                        .min()
-                        .orElse(0);
+        double average = scores.getAverage() == null
+                ? 0
+                : Math.round(scores.getAverage() * 100.0) / 100.0;
 
         return new StatsDto(
-                totalStudents,
-                examParticipants,
-                admittedStudents,
-                averageScore,
-                highestScore,
-                lowestScore
+                repository.countByRole(Role.STUDENT),
+                scores.getParticipants() == null ? 0 : scores.getParticipants(),
+                repository.countByRoleAndStatus(Role.STUDENT, AdmissionStatus.ADMITTED),
+                average,
+                scores.getHighest() == null ? 0 : scores.getHighest(),
+                scores.getLowest() == null ? 0 : scores.getLowest()
         );
     }
 }

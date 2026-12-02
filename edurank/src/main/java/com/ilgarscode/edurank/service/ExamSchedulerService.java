@@ -1,88 +1,33 @@
 package com.ilgarscode.edurank.service;
 
-import com.ilgarscode.edurank.entity.ExamSession;
-import com.ilgarscode.edurank.entity.ExamSessionAnswer;
-import com.ilgarscode.edurank.entity.ExamStatus;
-import com.ilgarscode.edurank.repository.ExamSessionAnswerRepository;
-import com.ilgarscode.edurank.repository.ExamSessionRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
+/** Closes exam sessions whose time ran out without a submission. */
 @Service
 public class ExamSchedulerService {
 
-    private final ExamSessionRepository examSessionRepository;
-    private final ExamSessionAnswerRepository answerRepository;
-    private final StudentService studentService;
-    private final AuditLogService auditLogService;
+    private static final Logger log =
+            LoggerFactory.getLogger(ExamSchedulerService.class);
 
-    public ExamSchedulerService(
-            ExamSessionRepository examSessionRepository,
-            ExamSessionAnswerRepository answerRepository,
-            StudentService studentService,
-            AuditLogService auditLogService
-    ) {
-        this.examSessionRepository = examSessionRepository;
-        this.answerRepository = answerRepository;
-        this.studentService = studentService;
-        this.auditLogService = auditLogService;
+    private final ExamService examService;
+
+    public ExamSchedulerService(ExamService examService) {
+        this.examService = examService;
     }
 
-    @Scheduled(fixedRate = 30000)
+    @Scheduled(fixedDelayString = "${app.exam.expiry-check-interval-ms:30000}")
     public void finishExpiredExams() {
 
-        List<ExamSession> activeSessions =
-                examSessionRepository.findByStatus(
-                        ExamStatus.ACTIVE
-                );
-
-        for (ExamSession session : activeSessions) {
-
-            if (LocalDateTime.now().isAfter(
-                    session.getEndsAt()
-            )) {
-
-                int score = 0;
-
-                List<ExamSessionAnswer> answers =
-                        answerRepository.findBySession(
-                                session
-                        );
-
-                for (ExamSessionAnswer answer : answers) {
-
-                    if (answer.getSelectedAnswer()
-                            .equalsIgnoreCase(
-                                    answer.getQuestion()
-                                            .getCorrectAnswer()
-                            )) {
-
-                        score += 20;
-                    }
+        for (Long sessionId : examService.findExpiredSessionIds()) {
+            try {
+                if (examService.finishIfExpired(sessionId)) {
+                    log.info("Exam session {} finished automatically", sessionId);
                 }
-
-                session.setScore(score);
-
-                session.setStatus(
-                        ExamStatus.FINISHED
-                );
-
-                examSessionRepository.save(
-                        session
-                );
-
-                studentService.updateStudentScore(
-                        session.getStudent().getId(),
-                        score
-                );
-
-                auditLogService.log(
-                        session.getStudent().getId(),
-                        "EXAM_AUTO_FINISHED"
-                );
+            } catch (RuntimeException e) {
+                log.error("Could not finish exam session {}", sessionId, e);
             }
         }
     }

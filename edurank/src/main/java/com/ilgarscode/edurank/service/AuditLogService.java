@@ -1,8 +1,10 @@
 package com.ilgarscode.edurank.service;
 
+import com.ilgarscode.edurank.entity.AuditAction;
 import com.ilgarscode.edurank.entity.AuditLog;
 import com.ilgarscode.edurank.repository.AuditLogRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,25 +19,28 @@ public class AuditLogService {
     ) {
         this.repository = repository;
     }
+
+    @Transactional(readOnly = true)
     public List<AuditLog> getAllLogs() {
-        return repository.findAll();
+        return repository.findAllByOrderByIdDesc();
     }
 
+    @Transactional(readOnly = true)
     public List<AuditLog> getLogsByStudent(
             String studentId
     ) {
-        return repository.findByStudentId(studentId);
+        return repository.findByStudentIdOrderByIdDesc(studentId);
     }
 
     public void log(
             String studentId,
-            String action
+            AuditAction action
     ) {
 
         AuditLog auditLog = new AuditLog();
 
         auditLog.setStudentId(studentId);
-        auditLog.setAction(action);
+        auditLog.setAction(action.name());
         auditLog.setCreatedAt(LocalDateTime.now());
 
         repository.save(auditLog);
