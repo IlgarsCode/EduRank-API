@@ -1,7 +1,9 @@
 package com.ilgarscode.edurank.controller;
 
+import com.ilgarscode.edurank.dto.config.ExamConfigRequestDto;
 import com.ilgarscode.edurank.entity.ExamConfig;
 import com.ilgarscode.edurank.service.ExamConfigService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -23,8 +25,8 @@ public class ExamConfigController {
 
     @PutMapping
     public ExamConfig update(
-            @RequestBody ExamConfig config
+            @Valid @RequestBody ExamConfigRequestDto dto
     ) {
-        return service.save(config);
+        return service.update(dto);
     }
 }

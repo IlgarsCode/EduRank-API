@@ -1,22 +1,28 @@
 package com.ilgarscode.edurank.dto.error;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.time.LocalDateTime;
+import java.util.Map;
 
-public class ErrorResponseDto {
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record ErrorResponseDto(
+        LocalDateTime timestamp,
+        int status,
+        String error,
+        String message,
+        String path,
+        Map<String, String> fieldErrors
+) {
 
-    private String message;
-    private LocalDateTime timestamp;
-
-    public ErrorResponseDto(String message) {
-        this.message = message;
-        this.timestamp = LocalDateTime.now();
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public LocalDateTime getTimestamp() {
-        return timestamp;
+    public static ErrorResponseDto of(
+            int status,
+            String error,
+            String message,
+            String path
+    ) {
+        return new ErrorResponseDto(
+                LocalDateTime.now(), status, error, message, path, null
+        );
     }
 }

@@ -1,10 +1,14 @@
 package com.ilgarscode.edurank.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
-@Data
+@Getter
+@Setter
+@NoArgsConstructor
 public class Question {
 
     @Id
@@ -19,5 +23,6 @@ public class Question {
     private String optionC;
     private String optionD;
 
+    /** One of A, B, C, D. Never sent to students. */
     private String correctAnswer;
 }

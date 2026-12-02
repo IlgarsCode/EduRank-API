@@ -9,7 +9,7 @@ import java.util.List;
 public interface ExamSessionAnswerRepository
         extends JpaRepository<ExamSessionAnswer, Long> {
 
-    List<ExamSessionAnswer> findBySession(
-            ExamSession session
-    );
+    List<ExamSessionAnswer> findBySessionOrderByIdAsc(ExamSession session);
+
+    boolean existsByQuestion_Id(Long questionId);
 }

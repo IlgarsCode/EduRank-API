@@ -8,7 +8,7 @@ import java.util.List;
 public interface AuditLogRepository
         extends JpaRepository<AuditLog, Long> {
 
-    List<AuditLog> findByStudentId(
-            String studentId
-    );
+    List<AuditLog> findAllByOrderByIdDesc();
+
+    List<AuditLog> findByStudentIdOrderByIdDesc(String studentId);
 }
